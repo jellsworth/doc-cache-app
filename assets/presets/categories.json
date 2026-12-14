@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "presetKey": "manuals",
+      "name": "Product Manuals",
+      "iconName": "menu_book",
+      "fields": [
+        { "key": "brand", "label": "Brand" },
+        { "key": "model", "label": "Model" },
+        { "key": "location", "label": "Location" },
+        { "key": "type", "label": "Type" }
+      ],
+      "documentRoles": ["Manual", "Quick Start", "Parts", "Warranty", "Receipt"]
+    },
+    {
+      "presetKey": "maps",
+      "name": "Area Maps",
+      "iconName": "map",
+      "fields": [
+        { "key": "state", "label": "State" },
+        { "key": "area_name", "label": "Area Name" },
+        { "key": "type", "label": "Type" }
+      ],
+      "documentRoles": ["Map", "Trail Map", "Regulations", "Brochure"]
+    }
+  ],
+  "customTemplate": {
+    "iconName": "folder",
+    "fields": [],
+    "maxFields": 4,
+    "documentRoles": ["Document"]
+  }
+}
