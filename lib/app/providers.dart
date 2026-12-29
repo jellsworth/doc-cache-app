@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/database.dart';
 import '../data/repositories/library_repository.dart';
+import '../ingestion/metadata_inferrer.dart';
+import '../ingestion/pdf_downloader.dart';
 import '../ingestion/pdf_importer.dart';
+import '../ingestion/pdf_reader.dart';
 import '../storage/file_store.dart';
 
 /// Dependency wiring. [databaseProvider] and [fileStoreProvider] are
@@ -24,6 +27,14 @@ final repositoryProvider = Provider<LibraryRepository>(
 );
 
 final pdfImporterProvider = Provider<PdfImporter>((ref) => const PdfImporter());
+
+final pdfDownloaderProvider =
+    Provider<PdfDownloader>((ref) => PdfDownloader());
+
+final pdfReaderProvider = Provider<PdfReader>((ref) => const PdfReader());
+
+final metadataInferrerProvider =
+    Provider<MetadataInferrer>((ref) => const MetadataInferrer());
 
 // ---- Reactive queries -------------------------------------------------------
 

@@ -1,11 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../data/db/database.dart';
-import '../../ingestion/pdf_importer.dart';
+import '../import/add_pdf.dart';
 import '../viewer/viewer_screen.dart';
 import 'item_editor_screen.dart';
 
@@ -103,23 +101,29 @@ class ItemScreen extends ConsumerWidget {
 
   Future<void> _importPdfs(BuildContext context, WidgetRef ref, Item item,
       DocCategory? category) async {
-    final picked = await ref.read(pdfImporterProvider).pick();
+    final picked = await choosePdfs(context, ref);
     if (picked.isEmpty) return;
     final repo = ref.read(repositoryProvider);
-    final defaultRole = category?.documentRoles.firstOrNull ?? '';
-    for (final pdf in picked) {
-      try {
+    final reader = ref.read(pdfReaderProvider);
+    final inferrer = ref.read(metadataInferrerProvider);
+    try {
+      for (final pdf in picked) {
+        final facts = await reader.read(pdf.path,
+            fileName: pdf.suggestedName, sourceUrl: pdf.sourceUrl);
+        final role =
+            category == null ? '' : inferrer.infer(facts, category).role;
         await repo.addDocument(
           itemId: item.id,
           categoryId: item.categoryId,
           sourcePath: pdf.path,
           displayName: pdf.suggestedName,
-          role: defaultRole,
-          pageCount: await PdfImporter.pageCount(pdf.path),
+          role: role,
+          pageCount: facts.pageCount,
+          sourceUrl: pdf.sourceUrl,
         );
-      } finally {
-        await File(pdf.path).delete().catchError((_) => File(pdf.path));
       }
+    } finally {
+      await discardPdfs(picked);
     }
   }
 }

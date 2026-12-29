@@ -148,6 +148,40 @@ class LibraryRepository {
     return id;
   }
 
+  /// Files a newly imported PDF: creates the item and attaches the document.
+  /// If the PDF can't be stored, no empty item is left behind.
+  Future<String> createItemWithDocument({
+    required String categoryId,
+    required String title,
+    required Map<String, String> fieldValues,
+    required String sourcePath,
+    required String displayName,
+    List<String> tags = const [],
+    String notes = '',
+    String role = '',
+    int pageCount = 0,
+    String? sourceUrl,
+  }) =>
+      db.transaction(() async {
+        final itemId = await createItem(
+          categoryId: categoryId,
+          title: title,
+          fieldValues: fieldValues,
+          tags: tags,
+          notes: notes,
+        );
+        await addDocument(
+          itemId: itemId,
+          categoryId: categoryId,
+          sourcePath: sourcePath,
+          displayName: displayName,
+          role: role,
+          pageCount: pageCount,
+          sourceUrl: sourceUrl,
+        );
+        return itemId;
+      });
+
   Future<void> updateDocument(String id, {String? displayName, String? role}) =>
       (db.update(db.documents)..where((d) => d.id.equals(id))).write(
         DocumentsCompanion(

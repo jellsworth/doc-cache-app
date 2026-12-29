@@ -1,13 +1,23 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:pdfrx/pdfrx.dart';
 
-/// A PDF the user picked, before it is copied into the library.
+/// A PDF the user picked or downloaded, before it is copied into the library.
 class PickedPdf {
-  const PickedPdf({required this.path, required this.suggestedName});
+  const PickedPdf({
+    required this.path,
+    required this.suggestedName,
+    this.sourceUrl,
+  });
+
+  /// A temporary copy; whoever finishes the import deletes it.
   final String path;
+
+  /// Original file name, without the extension.
   final String suggestedName;
+
+  /// Set when the PDF came from a link.
+  final String? sourceUrl;
 }
 
 /// Files importer: the system picker (iOS Files / Android Storage Access
@@ -36,20 +46,5 @@ class PdfImporter {
       ));
     }
     return out;
-  }
-
-  /// Returns the page count, or 0 if the file can't be opened (e.g. it is
-  /// password protected). Import still succeeds; the viewer will prompt.
-  static Future<int> pageCount(String path) async {
-    try {
-      final doc = await PdfDocument.openFile(path);
-      try {
-        return doc.pages.length;
-      } finally {
-        await doc.dispose();
-      }
-    } catch (_) {
-      return 0;
-    }
   }
 }
