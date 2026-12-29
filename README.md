@@ -156,9 +156,22 @@ PDFs are stored as plain files, **not** as blobs in the database.
 
 ---
 
+## Adding a PDF
+
+The app is **PDF first**: you hand it a document, and it asks for as little as possible.
+
+1. **Get the PDF**: choose a file, or paste a link that points straight at a PDF.
+2. **Read it** (`PdfReader`): embedded properties (title, author, ...) plus the text and text size of the first 6 pages.
+3. **Infer** (`MetadataInferrer`): category, title, the category's fields and the document type.
+4. **Review**: everything found is already filled in and marked "Filled in from the PDF". The user corrects it, adds what's missing (a manual can't know the dishwasher is in the kitchen), and saves.
+
+Inference is a set of rules that run **on the device**; no document content is sent anywhere. The rules are word lists (`inference_vocabulary.dart`), patterns such as "Model No. X", and how prominent text is on the cover. They are chosen by field key, not by category. When the evidence is thin the field is left blank rather than guessed. Adding a brand or product type is a one-line change to the word list.
+
+Known limits: scans have no text to read (OCR would fix this), so only the file name is used; brands must be in the word list; and a manual that names another maker's part, such as a Honda engine, can suggest the wrong brand.
+
 ## Ingestion paths
 
-In priority order:
+In priority order. **Files** and **direct PDF links** are done; the rest are planned:
 
 1. **Share in**: iOS Share Extension and Android `ACTION_SEND` intent, from browsers, mail, file managers. Accepts PDFs and URLs.
 2. **Files importer**: system file picker filtered to PDFs.
@@ -169,7 +182,7 @@ In priority order:
    - Store `sourceUrl` and `capturedAt`; offer **Re-fetch** on the document.
    - Known limitations: login-walled pages, cookie banners, lazy-loaded images.
 
-After ingestion, the user picks a category and either a new or existing item, fills a few fields, and saves. Text is extracted with pdfrx for search.
+After ingestion, every path goes through the same read, infer and review steps above. To add a PDF to an existing item, use **Add PDF** on that item's screen.
 
 ---
 
@@ -217,9 +230,10 @@ lib/
     repositories/        // Category / Item / Document repositories
     seed/                // Built-in preset seeding
   storage/               // FileStore, ThumbnailService, TextExtractor
-  ingestion/             // File import; later share-in, scanner, link → PDF
+  ingestion/             // File picker, link download, PDF reading, metadata inference
   features/
     categories/
+    import/              // Add PDF: source, link dialog, review screen
     items/
     search/
     viewer/
@@ -258,9 +272,13 @@ Note: Flutter 3.50 moved Material widgets into the `material_ui` package, so app
 
 ## Milestones
 
-1. **Skeleton**: models, seeded built-in categories, category → item → document navigation, Files import, viewer.
+The order changed on 2026-12-29: PDF-first import came forward, ahead of Find.
+
+- **PDF-first import** (done): file or link, read the PDF, infer metadata, review.
+
+1. **Skeleton** (done): models, seeded built-in categories, category → item → document navigation, Files import, viewer.
 2. **Find**: pinned/recent, browse by field, scoped search with text extraction, thumbnails, remembered viewer state.
-3. **Capture**: share-in (iOS extension + Android intent), document scanner, link → PDF with re-fetch.
+3. **Capture**: share-in (iOS extension + Android intent), document scanner, web page → PDF, re-fetch.
 4. **Custom categories**: create/edit/reorder/delete categories and their fields.
 5. **Polish**: empty states, bulk import, export a category as a zip.
 

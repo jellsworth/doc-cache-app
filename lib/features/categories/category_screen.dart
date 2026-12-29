@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../data/db/database.dart';
+import '../import/add_pdf.dart';
 import '../items/item_editor_screen.dart';
 import '../items/item_screen.dart';
 
@@ -19,15 +20,26 @@ class CategoryScreen extends ConsumerWidget {
     final items = ref.watch(itemsProvider(categoryId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(category?.name ?? '')),
+      appBar: AppBar(
+        title: Text(category?.name ?? ''),
+        actions: [
+          if (category != null)
+            IconButton(
+              tooltip: 'New item without a PDF',
+              icon: const Icon(Icons.playlist_add),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => ItemEditorScreen(category: category),
+              )),
+            ),
+        ],
+      ),
       floatingActionButton: category == null
           ? null
           : FloatingActionButton.extended(
               icon: const Icon(Icons.add),
-              label: const Text('New item'),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => ItemEditorScreen(category: category),
-              )),
+              label: const Text('Add PDF'),
+              onPressed: () =>
+                  addPdfToLibrary(context, ref, categoryId: categoryId),
             ),
       body: items.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -78,7 +90,7 @@ class _Empty extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Text(
-            'Nothing here yet.\nTap "New item" to add one.',
+            'Nothing here yet.\nTap "Add PDF" to add one.',
             textAlign: TextAlign.center,
           ),
         ),
